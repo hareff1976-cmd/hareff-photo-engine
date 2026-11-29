@@ -1,0 +1,76 @@
+name: HV One 1.4.0 - Integrated Vision
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hv-one-140-vision.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Integrate Vision and refresh PWA cache
+        run: |
+          python3 <<'PYCODE'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          marker = '/* HV One 1.4.0 Vision integrated */'
+          assert '/* HV One 1.3.3 safe preset export */' in s, 'Install 1.3.3 first'
+          if marker not in s:
+              assert s.count('</script></body></html>') == 1, 'Unexpected HTML layout'
+              assert "if(e[0]==='profiles')nav.prepend(b)" in s, 'Unexpected profiles navigation'
+              assert 'function applySettings(s)' in s and 'const clone=()=>({...params})' in s, 'Unexpected editor API'
+              module = r'''/* HV One 1.4.0 Vision integrated */
+          (()=>{
+           const panel=document.createElement('dialog');panel.id='hvVisionDialog';panel.className='beta-dialog';panel.setAttribute('aria-labelledby','hvVisionTitle');
+           panel.innerHTML='<h2 id="hvVisionTitle">HV Vision</h2><p id="hvVisionHint" class="beta-note"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="hvVisionGenre" aria-label="Genre"></select><select id="hvVisionStyle" aria-label="Style"></select></div><div id="hvVisionMetrics" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0"></div><canvas id="hvVisionHist" width="480" height="100" style="width:100%;height:auto;background:#0a0b0d;border-radius:6px"></canvas><div id="hvVisionReport"></div><h3 id="hvVisionRecTitle"></h3><div id="hvVisionSettings" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"></div><p id="hvVisionStatus" class="beta-note" role="status" aria-live="polite"></p><div class="beta-actions"><button id="hvVisionApply" type="button" class="primary"></button><button id="hvVisionClose" type="button"></button></div>';
+           document.body.append(panel);let report=null,reportVersion=-1,recommended=null;
+           const tr=(ru,en)=>document.documentElement.lang==='en'?en:ru;
+           const genres=[['neutral','Универсальная','General'],['landscape','Пейзаж','Landscape'],['portrait','Портрет','Portrait'],['architecture','Архитектура','Architecture'],['product','Предметная','Product'],['mono','Монохром','Monochrome']];
+           const styles=[['natural','Естественная','Natural'],['expressive','Выразительная','Expressive'],['soft','Мягкая','Soft']];
+           function choices(id,items){const el=$(id),value=el.value;el.replaceChildren(...items.map(([v,ru,en])=>new Option(tr(ru,en),v)));if(items.some(x=>x[0]===value))el.value=value;}
+           function measure(){const scale=Math.min(1,768/Math.max(source.width,source.height)),w=Math.max(1,Math.round(source.width*scale)),h=Math.max(1,Math.round(source.height*scale));const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,w,h);const data=ctx.getImageData(0,0,w,h).data,hist=new Uint32Array(256),lum=new Float32Array(w*h),valid=new Uint8Array(w*h);let n=0,sum=0,sat=0,dark=0,bright=0,clip=0;for(let i=0,j=0;i<data.length;i+=4,j++){if(data[i+3]<250)continue;const r=data[i],g=data[i+1],b=data[i+2],y=.2126*r+.7152*g+.0722*b,max=Math.max(r,g,b),min=Math.min(r,g,b);hist[Math.round(y)]++;valid[j]=1;lum[j]=y;n++;sum+=y;sat+=max?(max-min)/max:0;if(y<=5)dark++;if(y>=250)bright++;if(max>=250)clip++;}if(!n)throw Error(tr('Нет непрозрачных пикселей.','No opaque pixels.'));const q=p=>{let total=0;for(let i=0;i<256;i++){total+=hist[i];if(total>=n*p)return i;}return 255};let edge=0,ex=0,ey=0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const j=y*w+x;if(!valid[j]||!valid[j-1]||!valid[j+1]||!valid[j-w]||!valid[j+w])continue;const e=Math.max(0,Math.abs(lum[j+1]-lum[j-1])+Math.abs(lum[j+w]-lum[j-w])-12);edge+=e;ex+=e*x/(w-1);ey+=e*y/(h-1);}c.width=c.height=1;return {hist,mean:sum/n,sat:sat/n,dark:dark/n,bright:bright/n,clip:clip/n,p05:q(.05),p50:q(.5),p95:q(.95),cx:edge?ex/edge:null,cy:edge?ey/edge:null};}
+           const pct=v=>(v*100).toFixed(1)+'%';
+           function draw(){if(!report)return;const a=report,span=a.p95-a.p05,g=$('hvVisionGenre').value,style=$('hvVisionStyle').value,s={exposure:0,contrast:0,highlights:0,shadows:0,saturation:0,vibrance:0,clarity:0},lines=[];const add=(ru,en)=>lines.push(tr(ru,en));
+           if(a.p50<78){s.exposure=.25;add('Свет: полутона тёмные. Можно поднять экспозицию, если это не задуманный low-key.','Light: dark midtones. Consider lifting exposure unless low-key is intentional.');}else if(a.p50>190){s.exposure=-.2;add('Свет: полутона светлые. Проверьте соответствие замыслу.','Light: bright midtones. Check artistic intent.');}else add('Свет: полутона в среднем диапазоне.','Light: midtones in the middle range.');
+           if(span<105){s.contrast=12;add('Контраст: узкий тональный диапазон.','Contrast: narrow tonal range.');}else if(span>205){s.contrast=-6;add('Контраст: широкий диапазон, усиливать его необязательно.','Contrast: wide range; boosting it may not help.');}else add('Контраст: умеренный диапазон.','Contrast: moderate range.');
+           if(a.dark>.035||a.p05<27){s.shadows=14;add('Тени: проверьте детали в тёмных участках.','Shadows: check detail in dark areas.');}if(a.bright>.008||a.clip>.06||a.p95>239){s.highlights=-18;add('Света: есть яркие каналы; потерянные данные не восстановятся.','Highlights: bright channels detected; clipped detail cannot be recovered.');}if(a.bright>.03&&s.exposure>0)s.exposure=0;
+           if(a.sat<.13){s.vibrance=5;add('Цвет: низкая насыщенность может быть частью замысла.','Color: low saturation may be intentional.');}else if(a.sat>.55){s.saturation=-6;add('Цвет: проверьте естественность насыщенных цветов.','Color: check highly saturated colors.');}else add('Цвет: умеренная насыщенность.','Color: moderate saturation.');
+           if(g==='landscape'){s.clarity=5;s.vibrance+=4;}else if(g==='portrait'){s.clarity=-3;s.vibrance+=2;}else if(g==='architecture')s.clarity=6;else if(g==='product')s.clarity=3;else if(g==='mono'){s.saturation=-100;s.vibrance=0;}
+           if(style==='expressive'){s.contrast+=6;if(g!=='mono')s.vibrance+=5;s.clarity+=3;}else if(style==='soft'){s.contrast-=6;s.clarity-=4;if(g!=='mono')s.saturation-=3;}
+           if(a.cx!==null)add('Композиция: условный центр контуров '+Math.round(a.cx*100)+'% по горизонтали, '+Math.round(a.cy*100)+'% по вертикали. Это не смысловой центр.','Composition: edge activity center '+Math.round(a.cx*100)+'% horizontal, '+Math.round(a.cy*100)+'% vertical. Not a semantic subject.');else add('Композиция: выраженные контуры не определены.','Composition: no strong edge activity detected.');
+           add('Детали: резкость и шум проверяйте при 1:1. Баланс белого не определяется без нейтрального ориентира.','Detail: inspect sharpness and noise at 1:1. White balance requires a neutral reference.');
+           const metrics=[[tr('Яркость','Brightness'),pct(a.mean/255)],[tr('Диапазон','Range'),span+' / 255'],[tr('Почти чёрные','Near black'),pct(a.dark)],[tr('Почти белые','Near white'),pct(a.bright)],[tr('Насыщенность','Saturation'),pct(a.sat)],[tr('Яркие каналы','Bright channels'),pct(a.clip)]];
+           const tile=(name,val)=>{const e=document.createElement('div');e.style.cssText='padding:6px;border:1px solid #444;border-radius:6px;font-size:12px';const b=document.createElement('b');b.style.display='block';b.textContent=val;e.append(b,document.createTextNode(name));return e;};$('hvVisionMetrics').replaceChildren(...metrics.map(x=>tile(...x)));$('hvVisionReport').replaceChildren(...lines.map(line=>{const p=document.createElement('p');p.style.fontSize='12px';p.textContent=line;return p}));
+           const c=$('hvVisionHist'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#c8cdd4';const m=Math.max(...a.hist,1);a.hist.forEach((v,i)=>{const h=Math.sqrt(v/m)*(c.height-4);ctx.fillRect(i*c.width/256,c.height-h,c.width/256,h)});
+           const labels={exposure:tr('Экспозиция EV','Exposure EV'),contrast:tr('Контраст','Contrast'),highlights:tr('Света','Highlights'),shadows:tr('Тени','Shadows'),saturation:tr('Насыщенность','Saturation'),vibrance:tr('Красочность','Vibrance'),clarity:tr('Лок. контраст','Clarity')};$('hvVisionSettings').replaceChildren(...Object.entries(s).map(([k,v])=>tile(labels[k],(v>0?'+':'')+v)));recommended=s;$('hvVisionApply').disabled=false;}
+           function open(){if(!source||exporting){status(tr('Сначала загрузите фотографию или завершите экспорт.','Load a photo or finish exporting first.'));return;}try{report=measure();reportVersion=version;recommended=null;choices('hvVisionGenre',genres);choices('hvVisionStyle',styles);$('hvVisionHint').textContent=tr('Локальный технический анализ оригинала. Не нейросеть. Выберите жанр и стиль.','Local technical analysis of the original. Not AI. Choose genre and style.');$('hvVisionRecTitle').textContent=tr('Рекомендации','Recommendations');$('hvVisionStatus').textContent=tr('Применение заменит семь показанных базовых параметров. Кривые, маски и остальные настройки сохранятся. Можно отменить.','Apply replaces the seven shown basic settings. Curves, masks and other adjustments remain. Undo is available.');$('hvVisionApply').textContent=tr('Применить к фото','Apply to photo');$('hvVisionClose').textContent=tr('Закрыть','Close');draw();if(!panel.open)panel.showModal();}catch(e){status(tr('Ошибка анализа: ','Analysis error: ')+e.message,true);}}
+           $('hvVisionGenre').onchange=$('hvVisionStyle').onchange=draw;$('hvVisionClose').onclick=()=>panel.close();panel.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});$('hvVisionApply').onclick=()=>{if(!source||exporting||reportVersion!==version||!recommended){$('hvVisionStatus').textContent=tr('Фото изменилось. Откройте анализ заново.','Photo changed. Reopen analysis.');return;}try{applySettings({...clone(),...recommended});setView('split');setSplit(50);panel.close();status(tr('HV Vision: рекомендации применены. Доступна отмена.','HV Vision: recommendations applied. Undo is available.'));}catch(e){$('hvVisionStatus').textContent=e.message;}};
+           const b=document.createElement('button');b.type='button';b.id='hvVisionOpen';b.className='wide';b.textContent='HV Vision / Анализ';b.style.marginTop='8px';b.onclick=open;$('presets').after(b);
+           const nav=document.querySelector('.hv-mobile-nav'),profile=nav?.querySelector('[data-extra="profiles"]');if(profile){const btn=document.createElement('button');btn.type='button';btn.id='hvVisionNav';btn.setAttribute('aria-label','Анализ / Analysis');btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="4"/></svg><span lang="ru">Анализ</span><span lang="en">Analysis</span>';btn.onclick=open;profile.after(btn);}
+          })();
+          '''
+              s = s.replace('</script></body></html>', '\n'+module+'\n</script></body></html>')
+              s = s.replace('<title>HV One 1.3.3 — Safe JSON Export</title>', '<title>HV One 1.4.0 — Vision</title>')
+              s = s.replace('PHOTO EDITOR / 1.3.2', 'PHOTO EDITOR / 1.4.0').replace('PHOTO EDITOR / 1.3.3', 'PHOTO EDITOR / 1.4.0')
+              s = s.replace('© HAREFF DIGITAL STUDIO · HV ONE 1.3.3', '© HAREFF DIGITAL STUDIO · HV ONE 1.4.0')
+          assert s.count(marker) == 1
+          assert '<title>HV One 1.4.0 — Vision</title>' in s
+          with tempfile.TemporaryDirectory() as tmp:
+              for i, js in enumerate(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script\s*>', s, flags=re.S|re.I)):
+                  f = Path(tmp) / f'{i}.js'; f.write_text(js, encoding='utf-8'); subprocess.run(['node','--check',str(f)],check=True)
+          sw = Path('sw.js')
+          w, n = re.subn(r"const CACHE = PREFIX \+ '[^']+';", "const CACHE = PREFIX + 'hv-one-1.4.0-vision1';", sw.read_text(encoding='utf-8'))
+          assert n == 1, 'Unexpected service worker'
+          p.write_text(s, encoding='utf-8'); sw.write_text(w, encoding='utf-8')
+          PYCODE
+          git config user.name "HV One Update"
+          git config user.email "update@users.noreply.github.com"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "HV One 1.4.0 integrated Vision"
+          git push
