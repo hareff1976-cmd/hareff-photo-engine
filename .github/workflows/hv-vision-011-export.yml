@@ -1,0 +1,41 @@
+name: HV Vision 0.1.1 - Mobile JSON export
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hv-vision-011-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch Vision only
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          p = Path('vision.html')
+          s = p.read_text(encoding='utf-8')
+          if 'id="fileDownload"' in s:
+              print('Patch already installed')
+          else:
+              old = "function save(text,name,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}$('download').onclick=()=>save($('json').value,'HV_Vision.hareff.json','application/json');$('report').onclick=()=>save(lastReport,'HV_Vision_report.txt','text/plain;charset=utf-8');"
+              new = "function save(text,name,type){if(!text){status('Сначала загрузите фотографию.',true);return;}try{const a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(text);a.download=name;document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);status('Запрошено скачивание. Если файл не появился, используйте копирование JSON.');}catch(e){$('json').closest('details').open=true;status('Скачивание недоступно. Используйте копирование JSON.',true);}}$('download').onclick=()=>{if(!lastPreset)return;$('json').closest('details').open=true;$('exportOptions').hidden=false;status('JSON готов. Выберите копирование или скачивание файла.');};$('fileDownload').onclick=()=>save($('json').value,'HV_Vision.hareff.json','application/json');$('report').onclick=()=>save(lastReport,'HV_Vision_report.txt','text/plain');"
+              changes = [(old,new), ('<button class="primary" id="download">Скачать JSON</button>','<button class="primary" id="download">Экспорт JSON</button>'), ('<details><summary>Посмотреть JSON</summary><textarea id="json" readonly rows="8" aria-label="JSON настроек"></textarea></details>', '<details><summary>Посмотреть JSON</summary><textarea id="json" readonly rows="8" aria-label="JSON настроек"></textarea><div id="exportOptions" hidden><p class="hint">На смартфоне надёжнее скопировать JSON и вставить его в HV One.</p><button id="fileDownload" style="width:100%">Скачать файл .json</button></div></details>')]
+              for a,b in changes:
+                  if s.count(a) != 1:
+                      raise SystemExit('Unexpected source; no files changed')
+                  s = s.replace(a,b,1)
+              s = s.replace('0.1 Beta','0.1.1 Beta').replace('0.1 BETA','0.1.1 BETA').replace('HV Vision 0.1 —','HV Vision 0.1.1 —').replace('Версия 0.1 —','Версия 0.1.1 —')
+              p.write_text(s, encoding='utf-8')
+          PY
+      - name: Commit only Vision
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add vision.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'HV Vision 0.1.1 mobile JSON export fix'
+          git push origin main
