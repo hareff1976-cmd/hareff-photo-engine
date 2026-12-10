@@ -1,8 +1,11 @@
 const PREFIX = 'hareff-pages:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'hv-one-1.4.0-vision-desktop2';
+const CACHE = PREFIX + 'hv-one-2.0.0-alpha.1';
 const ASSETS = [
   './index.html',
   './studio.html',
+  './vision.html',
+  './js/vision-core.js',
+  './js/vision-ui.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'

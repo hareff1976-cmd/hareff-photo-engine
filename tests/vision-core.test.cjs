@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vision=require('../js/vision-core.js');
+const original={exposure:-.5,contrast:10,highlights:0,shadows:0,saturation:3,vibrance:0,clarity:0,temperature:12,curve_rgb_0:8};
+const recommended={exposure:.5,contrast:30,highlights:-18,shadows:14,saturation:-5,vibrance:10,clarity:6};
+test('0% preserves settings',()=>assert.deepEqual(vision.blend(original,recommended,0),original));
+test('100% matches recommendations and preserves unrelated settings',()=>assert.deepEqual(vision.blend(original,recommended,100),{...original,...recommended}));
+test('50% blends relative to current edits',()=>assert.deepEqual(vision.blend(original,recommended,50,['exposure','contrast']),{...original,exposure:0,contrast:20}));
+test('no selection keeps all settings',()=>assert.deepEqual(vision.blend(original,recommended,100,[]),original));
+test('unknown keys are ignored and inputs unchanged',()=>{const before={...original};const out=vision.blend(original,{...recommended,temperature:100},100,['temperature']);assert.deepEqual(out,before);assert.deepEqual(original,before);assert.notEqual(out,original);});
+test('values are clamped to editor ranges',()=>{const out=vision.blend(original,{...recommended,exposure:10,contrast:-1000},100);assert.equal(out.exposure,2);assert.equal(out.contrast,-100);});
+test('invalid strength rejected',()=>assert.throws(()=>vision.blend(original,recommended,NaN),TypeError));
