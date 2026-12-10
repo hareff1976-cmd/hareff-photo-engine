@@ -1,0 +1,64 @@
+/* HV One 2.0 Alpha 2 — Premium Black. Presentation only. */
+:root {
+  --bg:#0b0c0e; --panel:#15171a; --line:#30343a;
+  --text:#edf0f3; --muted:#a9afb8; --silver:#d0d6df; --accent:#d8b98b;
+  --hv-surface:#1c1f24; --hv-gold:#d8b98b;
+}
+.header { background:#101215; }
+.brand strong { letter-spacing:.14em; }
+.brand small { letter-spacing:.07em; font-variant-numeric:tabular-nums; }
+button,select { border-radius:7px; }
+button:not(:disabled):hover { border-color:#707784; }
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible {
+  outline:2px solid var(--hv-gold); outline-offset:2px;
+}
+.primary { background:#e4e6e9; border-color:#e4e6e9; color:#111316; }
+.stage:not(.viewer-full) { background:#0b0c0e; border-color:#2a2e34; }
+.side { background:var(--panel); }
+.control output { min-width:42px; text-align:right; color:#f1d3a6; }
+input[type=range] { accent-color:var(--hv-gold); }
+.presets button.active { border-color:var(--hv-gold); }
+.seg button[aria-pressed=true] { background:#dedfe2; color:#111316; }
+#hvVisionOpen { border-color:#a88e6b; color:#f0d7b4; background:#24211e; }
+#hvVisionDialog { background:#16181c; border-color:#464b53; }
+#hvVisionDialog #hvVisionSettings label { background:#1d2025; margin:0; }
+#hvVisionDialog #hvVisionSettings input { accent-color:var(--hv-gold); }
+#hvDesktopNav { display:none; }
+@media(min-width:851px) {
+  .layout { grid-template-columns:minmax(0,1fr) clamp(340px,29vw,420px); }
+  .workspace { padding:16px; gap:10px; }
+  .side { padding:0 16px 18px; scrollbar-width:thin; scrollbar-color:#555b65 #15171a; }
+  .toolbar h1 { font-size:17px; font-weight:600; }
+  .toolbar .actions { justify-content:flex-end; }
+  .toolbar .actions button { min-height:36px; }
+  .side .group,.side details { scroll-margin-top:10px; }
+  .side > .group:first-of-type { margin-top:12px; }
+  #hvDesktopNav {
+    position:sticky; top:0; z-index:6; display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px;
+    padding:12px 0 10px; background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  #hvDesktopNav button { min-width:0; min-height:34px; padding:5px 3px; font-size:11px; white-space:normal; }
+  #hvDesktopNav button[aria-pressed=true] { background:#342d24; color:#f4dfbf; border-color:#b89a70; }
+  #hvDesktopNav [lang=en],html[lang=en] #hvDesktopNav [lang=ru] { display:none; }
+  html[lang=en] #hvDesktopNav [lang=en] { display:inline; }
+  body[data-beta-tier=free] #hvDesktopNav [data-hv-pro] { display:none; }
+  #hvVisionOpen { order:-1; }
+  .status { padding:4px 8px; border-left:2px solid #656c76; background:#121418; }
+  .status.error { border-color:#d97b7b; }
+}
+@media(max-width:850px) {
+  .header { padding-left:max(10px,env(safe-area-inset-left)); padding-right:max(10px,env(safe-area-inset-right)); }
+  .brand small { font-size:8px; }
+  .hv-mobile-nav button[aria-pressed=true],.hv-compact-params button[aria-pressed=true] { background:#dfc39a; color:#14110d; border-color:#dfc39a; }
+  #hvVisionNav { border-color:#a88e6b; }
+  .hv-mobile-actions .primary { font-weight:700; }
+  #hvVisionDialog #hvVisionSettings { gap:6px; }
+}
+@media(max-width:850px) and (orientation:portrait) and (min-height:480px) {
+  body.hv-focus .side { background:rgba(15,17,20,.90); border-color:#52565e; }
+  body.hv-focus .side .hv-mobile-nav button[aria-pressed=true] { background:#dfc39a; color:#14110d; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #hvDesktopNav button,.hv-mobile-nav button { transition:none; }
+}

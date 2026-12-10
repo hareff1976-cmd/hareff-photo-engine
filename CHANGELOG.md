@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0-alpha.2
+- Premium Black stylesheet separated from legacy styles.
+- Desktop quick navigation, responsive sidebar, keyboard focus styling and refined mobile controls.
+- PWA cache updated; editor engine and storage schema unchanged.
+- Browser visual and touch regression tests pending.
+
+
 ## 2.0.0-alpha.1
 - Modular HV Vision calculation and UI adapter.
 - Selective adjustment application and adjustable intensity.
