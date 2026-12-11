@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.2.2
+- Continuous adaptive Vision targets; stronger expressive mode, highlight/saturation protection and portrait restraint.
+- Added synthetic statistics and RGB pixel regression tests.
+- Browser and real-photo validation pending.
+
+
 ## 2.0.0-alpha.2.1
 - Compact Vision dialog: recommendations first, expandable diagnostics, persistent apply/close footer, mobile duplicate button hidden.
 - Browser regression testing pending.

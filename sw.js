@@ -1,5 +1,5 @@
 const PREFIX = 'hareff-pages:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'hv-one-2.0.0-alpha.2.1';
+const CACHE = PREFIX + 'hv-one-2.0.0-alpha.2.2';
 const ASSETS = [
   './index.html',
   './studio.html',
