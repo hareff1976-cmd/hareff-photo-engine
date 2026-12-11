@@ -25,3 +25,5 @@ test('Premium Black stylesheet and workspace adapter are loaded',()=>{
   assert.match(css,/@media\(max-width:850px\)/);
   assert.match(css,/prefers-reduced-motion/);
 });
+
+test('Vision has compact scroll body, separate footer and expandable diagnostics',()=>{const ui=fs.readFileSync('js/vision-ui.js','utf8');const css=fs.readFileSync('css/premium-black.css','utf8');assert.ok(ui.includes('panel.replaceChildren(heading,body,actions)'));assert.ok(ui.includes("details.id='hvVisionDetails'"));assert.ok(css.includes('.hv-vision-body'));assert.ok(css.includes('body.hv-vision-mobile-nav #hvVisionOpen'));});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-alpha.2.1
+- Compact Vision dialog: recommendations first, expandable diagnostics, persistent apply/close footer, mobile duplicate button hidden.
+- Browser regression testing pending.
+
+
 ## 2.0.0-alpha.2
 - Premium Black stylesheet separated from legacy styles.
 - Desktop quick navigation, responsive sidebar, keyboard focus styling and refined mobile controls.
