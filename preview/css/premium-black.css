@@ -62,3 +62,35 @@ input[type=range] { accent-color:var(--hv-gold); }
 @media(prefers-reduced-motion:reduce) {
   #hvDesktopNav button,.hv-mobile-nav button { transition:none; }
 }
+
+/* Alpha 2.1: compact Vision with persistent actions. */
+#hvVisionDialog { padding:0; overflow:hidden; width:min(580px,94vw); max-height: min(88dvh,780px); }
+#hvVisionDialog[open] { display:flex; flex-direction:column; }
+#hvVisionDialog > h2 { margin:0; padding:14px 16px 10px; border-bottom:1px solid var(--line); flex:none; }
+#hvVisionDialog .hv-vision-body { padding:10px 16px; overflow-y:auto; overscroll-behavior:contain; min-height:0; flex:1 1 auto; }
+#hvVisionDialog .hv-vision-footer { display:flex; flex:none; margin:0; gap:8px; padding:10px 16px max(10px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#16181c; }
+#hvVisionDialog .hv-vision-footer button { min-height:44px; margin:0; }
+#hvVisionApply { flex:1; }
+#hvVisionClose { flex:0 0 auto; }
+#hvVisionHint,#hvVisionStatus { margin:4px 0 8px; }
+#hvVisionDialog #hvVisionRecTitle { margin:12px 0 6px; }
+#hvVisionDialog #hvVisionSettings label { min-height:40px; }
+#hvVisionDialog #hvVisionSettings input { flex:none; width:17px; height:17px; margin:0; }
+#hvVisionDetails { margin:12px 0 2px; padding:10px; border:1px solid var(--line); border-radius:8px; }
+#hvVisionDetails summary { cursor:pointer; font-weight:600; padding:4px 0; }
+#hvVisionDialog select { min-width:0; width:100%; }
+@media(max-width:850px) {
+  #hvVisionDialog { width:calc(100% - 16px); max-height:92dvh; border-radius:12px; }
+  #hvVisionDialog > h2 { padding:10px 12px 8px; }
+  #hvVisionDialog .hv-vision-body { padding:8px 12px; }
+  #hvVisionDialog .hv-vision-footer { padding-inline:12px; }
+  #hvVisionDialog #hvVisionSettings label { padding:6px!important; font-size:11px!important; }
+  #hvVisionDialog #hvVisionSettings b { white-space:nowrap; }
+  #hvVisionDialog select { padding:8px 6px; font-size:12px; }
+  .header .brand svg { width:26px;height:26px; }
+  .header .brand strong { font-size:15px; }
+}
+@media(max-width:850px) and (orientation:portrait) and (min-height:480px) {
+  body.hv-vision-mobile-nav #hvVisionOpen { display:none!important; }
+  body.hv-focus .side { border-radius:10px 10px 0 0; }
+}
