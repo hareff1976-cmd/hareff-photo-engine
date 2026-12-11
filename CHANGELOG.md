@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.3
+- Genre-specific Vision targets: optional experimental color-gated skin smoothing, landscape color and detail, architecture/product/monochrome refinements.
+- Skin smoothing is not facial segmentation; similar colors can be affected. Existing projects default to zero smoothing.
+- Added synthetic pixel and genre tests; real portrait/landscape verification pending.
+
+
 ## 2.0.0-alpha.2.2
 - Continuous adaptive Vision targets; stronger expressive mode, highlight/saturation protection and portrait restraint.
 - Added synthetic statistics and RGB pixel regression tests.
